@@ -66,12 +66,11 @@
   display: none;
 }
 
-/* Shop.kz catalogue cards use CSS Grid. Give the injected block its own row
-   instead of letting the browser auto-place it into the narrow price column. */
-.bx_catalog_item.td-converter-card-expanded > .td-converter-box--shop-catalog {
+/* Shop.kz puts its product price in a grid cell. Keep the injected block in
+   that cell, below the price and instalment information. */
+.bx_catalog_item_price > .td-converter-box--shop-catalog {
   box-sizing: border-box;
-  grid-column: 1 / -1;
-  grid-row: 5;
+  margin-top: 12px;
   min-width: 0;
   width: 100%;
 }

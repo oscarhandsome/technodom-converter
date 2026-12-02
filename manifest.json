@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Technodom Price Converter",
-  "version": "1.0.11",
+  "version": "1.0.12",
   "description": "Добавляет конвертацию цен и список сравнения для популярных интернет-магазинов Казахстана.",
   "permissions": ["storage", "activeTab"],
   "host_permissions": [

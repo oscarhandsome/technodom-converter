@@ -2,6 +2,13 @@
 
 All notable changes to this project are documented in this file.
 
+## [1.0.12] - 2026-12-02
+
+### Fixed
+
+- Moved the `shop.kz` listing comparison block inside the product-price container so list and grid cards retain their native CSS Grid layout.
+- Removed obsolete outer comparison blocks from already-open `shop.kz` listings during refresh.
+
 ## [1.0.11] - 2026-12-02
 
 ### Added

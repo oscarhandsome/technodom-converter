@@ -1220,7 +1220,7 @@ function markCatalogCardExpanded(sourceNode) {
   }
 }
 
-async function convertCatalogPriceBlocks(priceBlocks, className) {
+async function convertCatalogPriceBlocks(priceBlocks, className, placement = "after") {
   if (!priceBlocks.length) return;
 
   const rates = await getRates();
@@ -1246,7 +1246,24 @@ async function convertCatalogPriceBlocks(priceBlocks, className) {
       block
     );
     const conversionKey = `${kzt}|${cachedAt}`;
-    const existingBox = block.nextElementSibling;
+    const adjacentBox = block.nextElementSibling;
+    const existingBox =
+      placement === "inside"
+        ? Array.from(block.children).find((child) =>
+            child.classList?.contains(BOX_CLASS)
+          )
+        : adjacentBox;
+
+    // Shop.kz used to render the block next to the price container. Remove it
+    // before rendering inside the container, otherwise extension updates leave
+    // an obsolete duplicate in the parent card grid.
+    if (
+      placement === "inside" &&
+      adjacentBox?.classList?.contains(BOX_CLASS)
+    ) {
+      adjacentBox.remove();
+    }
+
     if (
       block.dataset.convertedKey === conversionKey &&
       isExpectedConverterBox(existingBox) &&
@@ -1257,12 +1274,11 @@ async function convertCatalogPriceBlocks(priceBlocks, className) {
     block.dataset.convertedKey = conversionKey;
     markCatalogCardExpanded(block);
 
-    upsertBoxAfter(
-      block,
-      className,
-      product,
-      true
-    );
+    if (placement === "inside") {
+      upsertBoxInside(block, className, product, true);
+    } else {
+      upsertBoxAfter(block, className, product, true);
+    }
   });
 }
 
@@ -1271,7 +1287,8 @@ async function convertShopCatalogPrices() {
 
   await convertCatalogPriceBlocks(
     getShopCatalogPriceBlocks(),
-    "td-converter-box--compact td-converter-box--shop-catalog"
+    "td-converter-box--compact td-converter-box--shop-catalog",
+    "inside"
   );
 }
 

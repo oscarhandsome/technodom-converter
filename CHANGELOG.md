@@ -8,6 +8,7 @@ All notable changes to this project are documented in this file.
 
 - Moved the `shop.kz` listing comparison block inside the product-price container so list and grid cards retain their native CSS Grid layout.
 - Removed obsolete outer comparison blocks from already-open `shop.kz` listings during refresh.
+- Fixed saving Flexcom products to comparison by resolving the live product name and KZT price from the product detail page.
 
 ## [1.0.11] - 2026-12-02
 

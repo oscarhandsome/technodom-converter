@@ -186,6 +186,7 @@ const APLTECH_CARD_TITLE_SELECTORS = [
   "a[title]",
 ];
 const FLEXCOM_PRODUCT_TITLE_SELECTORS = [
+  '[data-qaid="product_name"]',
   "h1",
   'meta[property="og:title"]',
 ];
@@ -682,6 +683,12 @@ function getPriceText(priceNode) {
   return priceNode?.matches?.("meta[itemprop='price']")
     ? priceNode.getAttribute("content")
     : priceNode?.textContent;
+}
+
+function getFlexcomProductPagePrice() {
+  return parseKztPrice(
+    document.querySelector("[data-qaid='product_price']")?.textContent
+  );
 }
 
 function getProductPageTarget() {
@@ -1445,7 +1452,9 @@ async function handleSaveButtonClick(button) {
   const resolvedTitle = sanitizeText(resolveCurrentProductTitle(box));
   const title = resolvedTitle || sanitizeText(box.dataset.productTitle);
   const productUrl = resolveCurrentProductUrl(box) || box.dataset.productUrl || window.location.href;
-  const kzt = Number(box.dataset.priceKzt);
+  const kzt = isFlexcom()
+    ? getFlexcomProductPagePrice() || Number(box.dataset.priceKzt)
+    : Number(box.dataset.priceKzt);
   const usd = Number(box.dataset.priceUsd);
   const rub = Number(box.dataset.priceRub);
 

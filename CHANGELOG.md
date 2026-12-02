@@ -2,6 +2,13 @@
 
 All notable changes to this project are documented in this file.
 
+## [1.0.11] - 2026-12-02
+
+### Added
+
+- Added price conversion and `Для сравнения` support for `flexcom.kz` product pages and catalog listing cards.
+- Added Flexcom to extension permissions, content-script matches, popup support detection, and store-aware saved comparison records.
+
 ## [1.0.10] - 2026-10-15
 
 ### Fixed

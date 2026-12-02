@@ -66,6 +66,16 @@
   display: none;
 }
 
+/* Shop.kz catalogue cards use CSS Grid. Give the injected block its own row
+   instead of letting the browser auto-place it into the narrow price column. */
+.bx_catalog_item.td-converter-card-expanded > .td-converter-box--shop-catalog {
+  box-sizing: border-box;
+  grid-column: 1 / -1;
+  grid-row: 5;
+  min-width: 0;
+  width: 100%;
+}
+
 .product__item.td-converter-card-expanded {
   height: auto !important;
   min-height: 600px;

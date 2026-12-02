@@ -25,7 +25,7 @@ const SAVED_PRODUCTS_KEY = "savedProducts";
 const PRODUCT_CARD_CLASS_HINT = '[class*="ProductCard"]';
 const TECHNODOM_CATALOG_CARD_SELECTOR =
   '.products__item, article.product, .category-product, .product-list__item, [data-testid="category-page-list-item"], [data-testid="product-card"], [class*="ProductList_item"]';
-const SHOP_CATALOG_CARD_SELECTOR = ".multisearch-page__product";
+const SHOP_CATALOG_CARD_SELECTOR = ".multisearch-page__product, .bx_catalog_item";
 const SULPAK_CATALOG_CARD_SELECTOR = ".product__item.product__item-js, .product__item";
 const ISPACE_CATALOG_CARD_SELECTOR = ".search-product, .carousel-product";
 const ITMAG_CATALOG_CARD_SELECTOR =
@@ -34,6 +34,7 @@ const DNS_CATALOG_CARD_SELECTOR = ".catalog-product";
 const FORCECOM_CATALOG_CARD_SELECTOR =
   ".catalog-block__info-inner, .catalog-list__item, .catalog-list__info";
 const APLTECH_CATALOG_CARD_SELECTOR = ".product__info";
+const FLEXCOM_CATALOG_CARD_SELECTOR = ".cs-product-gallery, .cs-product-gallery__item";
 const ALTERNATIVE_CARD_CONTAINER_SELECTOR = ".product__price-container";
 const ALTERNATIVE_CARD_PRICE_SELECTOR = ".product__current-price";
 const TECHNODOM_HOST_RE = /(^|\.)technodom\.kz$/i;
@@ -44,6 +45,7 @@ const ITMAG_HOST_RE = /(^|\.)itmag\.kz$/i;
 const DNS_HOST_RE = /(^|\.)dns-shop\.kz$/i;
 const FORCECOM_HOST_RE = /(^|\.)forcecom\.kz$/i;
 const APLTECH_HOST_RE = /(^|\.)apltech\.kz$/i;
+const FLEXCOM_HOST_RE = /(^|\.)flexcom\.kz$/i;
 const PRICE_NODE_SELECTOR = [
   'p[data-testid="product-price"]',
   ".ProductCardPrices_pricesInfo__b58jF",
@@ -51,6 +53,7 @@ const PRICE_NODE_SELECTOR = [
   ".product__price-container",
   ".product__current-price",
   ".item_current_price",
+  ".current_price",
   ".item-block-price",
   ".product__price",
   ".product__item-price",
@@ -59,6 +62,8 @@ const PRICE_NODE_SELECTOR = [
   ".product-buy__price",
   ".price__new-val",
   ".app-price",
+  ".cs-goods-price__value",
+  "[data-qaid='product_price']",
   ".price",
 ].join(", ");
 const TECHNODOM_PRODUCT_TITLE_SELECTORS = [
@@ -89,11 +94,14 @@ const SHOP_PRODUCT_TITLE_SELECTORS = [
 ];
 const SHOP_PRODUCT_PRICE_SELECTORS = [
   ".item_current_price",
+  ".current_price",
   '[id$="_price"]',
 ];
 const SHOP_CARD_TITLE_SELECTORS = [
   ".product-item-title a",
   ".product-item-title",
+  ".bx_catalog_item_title_text",
+  ".bx_catalog_item_title a",
   "a[title]",
 ];
 const SULPAK_PRODUCT_TITLE_SELECTORS = [
@@ -177,6 +185,21 @@ const APLTECH_CARD_TITLE_SELECTORS = [
   ".product__title",
   "a[title]",
 ];
+const FLEXCOM_PRODUCT_TITLE_SELECTORS = [
+  "h1",
+  'meta[property="og:title"]',
+];
+const FLEXCOM_PRODUCT_PRICE_SELECTORS = [
+  ".b-product-cost .b-product-cost__price [data-qaid='product_price']",
+];
+const FLEXCOM_CARD_TITLE_SELECTORS = [
+  ".cs-product-gallery__title",
+  ".cs-product-gallery__name",
+  ".cs-product-gallery__product-name",
+  "a[title]",
+  "h2",
+  "h3",
+];
 
 function ensureConverterVisibilityStyle() {
   const styleId = "td-converter-visibility-style";
@@ -241,6 +264,10 @@ function isApltech() {
   return APLTECH_HOST_RE.test(window.location.hostname);
 }
 
+function isFlexcom() {
+  return FLEXCOM_HOST_RE.test(window.location.hostname);
+}
+
 function getStoreName() {
   if (isShopKz()) return "Shop.kz";
   if (isSulpak()) return "Sulpak";
@@ -249,6 +276,7 @@ function getStoreName() {
   if (isDnsShop()) return "DNS Shop";
   if (isForcecom()) return "Forcecom";
   if (isApltech()) return "AplTech";
+  if (isFlexcom()) return "Flexcom";
   return "Technodom";
 }
 
@@ -460,6 +488,7 @@ function findCardContainer(node) {
     node.closest(DNS_CATALOG_CARD_SELECTOR) ||
     node.closest(FORCECOM_CATALOG_CARD_SELECTOR) ||
     node.closest(APLTECH_CATALOG_CARD_SELECTOR) ||
+    node.closest(FLEXCOM_CATALOG_CARD_SELECTOR) ||
     node.closest('[data-testid="product-card"]') ||
     node.closest('[data-testid="category-page-list-item"]') ||
     node.closest(".ProductItem_itemLink__cud7j") ||
@@ -547,6 +576,10 @@ function isInsideForcecomCatalogCard(node) {
 
 function isInsideApltechCatalogCard(node) {
   return Boolean(node?.closest?.(APLTECH_CATALOG_CARD_SELECTOR));
+}
+
+function isInsideFlexcomCatalogCard(node) {
+  return Boolean(node?.closest?.(".cs-product-gallery__price"));
 }
 
 function getTechnodomProductPageTarget() {
@@ -679,6 +712,12 @@ function getProductPageTarget() {
       isInsideApltechCatalogCard
     );
   }
+  if (isFlexcom()) {
+    return getFilteredProductPageTarget(
+      FLEXCOM_PRODUCT_PRICE_SELECTORS,
+      isInsideFlexcomCatalogCard
+    );
+  }
   return getTechnodomProductPageTarget();
 }
 
@@ -739,6 +778,14 @@ function getProductPageTitle() {
     );
   }
 
+  if (isFlexcom()) {
+    return (
+      getTextFromSelectors(document, FLEXCOM_PRODUCT_TITLE_SELECTORS) ||
+      sanitizeText(document.title.replace(/\s*\|.*$/, "")) ||
+      "Товар без названия"
+    );
+  }
+
   return (
     getTechnodomProductTitle() ||
     "Товар без названия"
@@ -754,7 +801,8 @@ function isInsideSupportedCatalogCard(node) {
     isInsideItmagCatalogCard(node) ||
     isInsideDnsCatalogCard(node) ||
     isInsideForcecomCatalogCard(node) ||
-    isInsideApltechCatalogCard(node)
+    isInsideApltechCatalogCard(node) ||
+    isInsideFlexcomCatalogCard(node)
   );
 }
 
@@ -771,7 +819,8 @@ function getCatalogProductTitle(priceBlock) {
   if (!card) return "Товар без названия";
 
   if (isShopKz()) {
-    const dataProductName = sanitizeText(getJsonAttribute(card, "data-product").name);
+    const shopProduct = getJsonAttribute(card, "data-product");
+    const dataProductName = sanitizeText(shopProduct.name || shopProduct.item_name);
     if (dataProductName) return dataProductName;
 
     const shopTitle = getTextFromSelectors(card, SHOP_CARD_TITLE_SELECTORS);
@@ -814,6 +863,11 @@ function getCatalogProductTitle(priceBlock) {
     if (apltechTitle) return apltechTitle;
   }
 
+  if (isFlexcom()) {
+    const flexcomTitle = getTextFromSelectors(card, FLEXCOM_CARD_TITLE_SELECTORS);
+    if (flexcomTitle) return flexcomTitle;
+  }
+
   const explicitTitle = getTextFromSelectors(card, TECHNODOM_CARD_TITLE_SELECTORS);
   if (explicitTitle) return explicitTitle;
 
@@ -848,6 +902,8 @@ function getProductUrl(sourceNode) {
     card?.querySelector("link[itemprop='url']") ||
     card?.querySelector(".product__title a[href]") ||
     card?.querySelector(".product__name a[href]") ||
+    card?.querySelector(".cs-product-gallery__title a[href]") ||
+    card?.querySelector(".cs-product-gallery__name a[href]") ||
     card?.querySelector("a[href]") ||
     document.querySelector('link[rel="canonical"]');
   const href = link?.getAttribute("href") || link?.href || window.location.href;
@@ -1101,6 +1157,7 @@ function getShopCatalogPriceBlocks() {
   return Array.from(document.querySelectorAll(SHOP_CATALOG_CARD_SELECTOR))
     .map(
       (card) =>
+        card.querySelector(".bx_catalog_item_price") ||
         card.querySelector(".item-block-price") ||
         card.querySelector(".price-box .item-price")
     )
@@ -1143,6 +1200,14 @@ function getApltechCatalogPriceBlocks() {
   ).filter((block) => block.querySelector(".app-price"));
 }
 
+function getFlexcomCatalogPriceBlocks() {
+  return Array.from(
+    document.querySelectorAll(
+      ".cs-goods-price.cs-product-gallery__price .cs-goods-price__value"
+    )
+  );
+}
+
 function getDnsCatalogPriceBlocks() {
   return Array.from(document.querySelectorAll(".catalog-product__buy"))
     .filter((block) => block.querySelector(".product-buy__price"));
@@ -1165,7 +1230,9 @@ async function convertCatalogPriceBlocks(priceBlocks, className) {
     const priceEl =
       block.querySelector(".price__new-val") ||
       block.querySelector(".item_current_price") ||
+      block.querySelector(".current_price") ||
       block.querySelector(".app-price") ||
+      block.querySelector(".cs-goods-price__value") ||
       block.querySelector(".carousel-product_price-value") ||
       block.querySelector("meta[itemprop='price']") ||
       block;
@@ -1253,6 +1320,15 @@ async function convertApltechCatalogPrices() {
   );
 }
 
+async function convertFlexcomCatalogPrices() {
+  if (!isFlexcom()) return;
+
+  await convertCatalogPriceBlocks(
+    getFlexcomCatalogPriceBlocks(),
+    "td-converter-box--compact td-converter-box--flexcom-catalog"
+  );
+}
+
 async function convertDnsCatalogPrices() {
   if (!isDnsShop()) return;
 
@@ -1331,7 +1407,8 @@ function resolveCurrentProductTitle(box) {
       isItmag() ||
       isDnsShop() ||
       isForcecom() ||
-      isApltech()) &&
+      isApltech() ||
+      isFlexcom()) &&
     isInsideSupportedCatalogCard(sourceNode)
   ) {
     return getCatalogProductTitle(sourceNode);
@@ -1398,6 +1475,7 @@ function scheduleConversion() {
     convertDnsCatalogPrices();
     convertForcecomCatalogPrices();
     convertApltechCatalogPrices();
+    convertFlexcomCatalogPrices();
   }, 300);
 }
 

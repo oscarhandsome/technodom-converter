@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Technodom Price Converter",
-  "version": "1.0.10",
+  "version": "1.0.11",
   "description": "Добавляет конвертацию цен и список сравнения для популярных интернет-магазинов Казахстана.",
   "permissions": ["storage", "activeTab"],
   "host_permissions": [
@@ -21,7 +21,9 @@
     "*://forcecom.kz/*",
     "*://www.forcecom.kz/*",
     "*://apltech.kz/*",
-    "*://www.apltech.kz/*"
+    "*://www.apltech.kz/*",
+    "*://flexcom.kz/*",
+    "*://www.flexcom.kz/*"
   ],
   "action": {
     "default_popup": "popup.html",
@@ -45,7 +47,9 @@
         "*://forcecom.kz/*",
         "*://www.forcecom.kz/*",
         "*://apltech.kz/*",
-        "*://www.apltech.kz/*"
+        "*://www.apltech.kz/*",
+        "*://flexcom.kz/*",
+        "*://www.flexcom.kz/*"
       ],
       "js": ["content.js"],
       "css": ["styles.css"],

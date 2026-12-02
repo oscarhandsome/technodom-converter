@@ -12,6 +12,7 @@ const ITMAG_HOST_RE = /(^|\.)itmag\.kz$/i;
 const DNS_HOST_RE = /(^|\.)dns-shop\.kz$/i;
 const FORCECOM_HOST_RE = /(^|\.)forcecom\.kz$/i;
 const APLTECH_HOST_RE = /(^|\.)apltech\.kz$/i;
+const FLEXCOM_HOST_RE = /(^|\.)flexcom\.kz$/i;
 const SAVED_PRODUCTS_KEY = "savedProducts";
 const FETCH_TIMEOUT_MS = 7000;
 
@@ -174,7 +175,8 @@ function isSupportedTab(tab) {
       ITMAG_HOST_RE.test(hostname) ||
       DNS_HOST_RE.test(hostname) ||
       FORCECOM_HOST_RE.test(hostname) ||
-      APLTECH_HOST_RE.test(hostname)
+      APLTECH_HOST_RE.test(hostname) ||
+      FLEXCOM_HOST_RE.test(hostname)
     );
   } catch (_err) {
     return false;
